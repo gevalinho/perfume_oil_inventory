@@ -1,0 +1,21 @@
+╔═══════════════════════════════════════════════════════════════╗
+║                                                               ║
+║   ERROR: "useAuth must be used within an AuthProvider"       ║
+║                                                               ║
+║   ✅ QUICK FIX - HARD REFRESH YOUR BROWSER:                  ║
+║                                                               ║
+║   Windows/Linux: Press Ctrl + Shift + R                      ║
+║   Mac:           Press Cmd + Shift + R                       ║
+║                                                               ║
+║   OR                                                          ║
+║                                                               ║
+║   1. Press F12                                                ║
+║   2. Right-click the refresh button                           ║
+║   3. Select "Empty Cache and Hard Reload"                     ║
+║                                                               ║
+║   ℹ️  This is a browser cache issue, not a bug.              ║
+║      Your browser is using old JavaScript files.              ║
+║                                                               ║
+║   📖 Full instructions: See TROUBLESHOOTING.md               ║
+║                                                               ║
+╚═══════════════════════════════════════════════════════════════╝

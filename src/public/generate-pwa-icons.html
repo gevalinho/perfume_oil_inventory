@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quick PWA Icon Generator</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f3f4f6;
+    }
+    .container {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #2563eb;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: #6b7280;
+      margin-bottom: 30px;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 10px 5px;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    .progress {
+      margin-top: 20px;
+      display: none;
+    }
+    .progress.active {
+      display: block;
+    }
+    .progress-bar {
+      background: #e5e7eb;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .progress-fill {
+      background: #2563eb;
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .downloads {
+      margin-top: 20px;
+      display: none;
+    }
+    .downloads.active {
+      display: block;
+    }
+    .download-link {
+      display: inline-block;
+      background: #f3f4f6;
+      padding: 8px 16px;
+      margin: 5px;
+      border-radius: 6px;
+      text-decoration: none;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+    .download-link:hover {
+      background: #e5e7eb;
+    }
+    .preview {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f9fafb;
+      border-radius: 8px;
+    }
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .icon-item {
+      text-align: center;
+    }
+    .icon-item img {
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .icon-label {
+      margin-top: 5px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .instructions {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 4px;
+    }
+    .instructions h3 {
+      margin-top: 0;
+      color: #1e40af;
+    }
+    .instructions ol {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+    .instructions li {
+      margin: 8px 0;
+      color: #1e3a8a;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 PWA Icon Generator</h1>
+    <p class="subtitle">Generate all required PWA icons in one click</p>
+
+    <div class="instructions">
+      <h3>📋 Instructions</h3>
+      <ol>
+        <li><strong>Click "Generate All Icons"</strong> button below</li>
+        <li><strong>Download each icon</strong> by clicking on them</li>
+        <li><strong>Place all PNG files</strong> in <code>/public/icons/</code> directory</li>
+        <li><strong>Refresh your app</strong> and the PWA will be ready to install!</li>
+      </ol>
+    </div>
+
+    <button id="generateBtn" onclick="generateAllIcons()">
+      🚀 Generate All Icons
+    </button>
+
+    <div id="progress" class="progress">
+      <p>Generating icons... <span id="progressText">0/8</span></p>
+      <div class="progress-bar">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <div id="downloads" class="downloads">
+      <h3>✅ Icons Generated Successfully!</h3>
+      <p>Click each icon below to download:</p>
+      <div id="downloadLinks"></div>
+    </div>
+
+    <div class="preview">
+      <h3>📱 Preview</h3>
+      <div id="iconGrid" class="icon-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+    let generatedIcons = [];
+
+    async function generateAllIcons() {
+      const btn = document.getElementById('generateBtn');
+      const progress = document.getElementById('progress');
+      const downloads = document.getElementById('downloads');
+      const progressFill = document.getElementById('progressFill');
+      const progressText = document.getElementById('progressText');
+      const iconGrid = document.getElementById('iconGrid');
+      const downloadLinks = document.getElementById('downloadLinks');
+
+      btn.disabled = true;
+      progress.classList.add('active');
+      downloads.classList.remove('active');
+      generatedIcons = [];
+      iconGrid.innerHTML = '';
+      downloadLinks.innerHTML = '';
+
+      for (let i = 0; i < sizes.length; i++) {
+        const size = sizes[i];
+        await generateIcon(size);
+        
+        const percent = ((i + 1) / sizes.length) * 100;
+        progressFill.style.width = percent + '%';
+        progressText.textContent = `${i + 1}/${sizes.length}`;
+      }
+
+      progress.classList.remove('active');
+      downloads.classList.add('active');
+      btn.disabled = false;
+
+      // Show download links
+      generatedIcons.forEach(icon => {
+        const link = document.createElement('a');
+        link.href = icon.url;
+        link.download = icon.filename;
+        link.className = 'download-link';
+        link.textContent = icon.filename;
+        downloadLinks.appendChild(link);
+      });
+
+      // Show previews
+      generatedIcons.forEach(icon => {
+        const item = document.createElement('div');
+        item.className = 'icon-item';
+        
+        const img = document.createElement('img');
+        img.src = icon.url;
+        img.width = Math.min(icon.size, 100);
+        img.alt = icon.filename;
+        img.style.cursor = 'pointer';
+        img.onclick = () => {
+          const a = document.createElement('a');
+          a.href = icon.url;
+          a.download = icon.filename;
+          a.click();
+        };
+        
+        const label = document.createElement('div');
+        label.className = 'icon-label';
+        label.textContent = `${icon.size}×${icon.size}`;
+        
+        item.appendChild(img);
+        item.appendChild(label);
+        iconGrid.appendChild(item);
+      });
+    }
+
+    async function generateIcon(size) {
+      return new Promise((resolve) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Background gradient
+        const gradient = ctx.createLinearGradient(0, 0, size, size);
+        gradient.addColorStop(0, '#3b82f6');
+        gradient.addColorStop(1, '#2563eb');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, size, size);
+
+        // Perfume bottle design
+        ctx.fillStyle = '#ffffff';
+
+        // Bottle cap
+        const capWidth = size * 0.25;
+        const capHeight = size * 0.12;
+        const capX = (size - capWidth) / 2;
+        const capY = size * 0.15;
+        roundRect(ctx, capX, capY, capWidth, capHeight, size * 0.01);
+
+        // Bottle neck
+        const neckWidth = size * 0.15;
+        const neckHeight = size * 0.15;
+        const neckX = (size - neckWidth) / 2;
+        const neckY = capY + capHeight;
+        roundRect(ctx, neckX, neckY, neckWidth, neckHeight, size * 0.005);
+
+        // Bottle body
+        const bodyWidth = size * 0.45;
+        const bodyHeight = size * 0.45;
+        const bodyX = (size - bodyWidth) / 2;
+        const bodyY = neckY + neckHeight;
+        roundRect(ctx, bodyX, bodyY, bodyWidth, bodyHeight, size * 0.03);
+
+        // Liquid inside bottle
+        ctx.fillStyle = '#93c5fd';
+        ctx.globalAlpha = 0.8;
+        const liquidHeight = bodyHeight * 0.6;
+        const liquidY = bodyY + bodyHeight - liquidHeight;
+        roundRect(ctx, bodyX + size * 0.025, liquidY, bodyWidth - size * 0.05, liquidHeight - size * 0.025, size * 0.02);
+        
+        ctx.globalAlpha = 1.0;
+
+        // Label on bottle
+        ctx.fillStyle = '#dbeafe';
+        ctx.globalAlpha = 0.6;
+        const labelWidth = bodyWidth * 0.65;
+        const labelHeight = bodyHeight * 0.25;
+        const labelX = bodyX + (bodyWidth - labelWidth) / 2;
+        const labelY = bodyY + bodyHeight * 0.35;
+        roundRect(ctx, labelX, labelY, labelWidth, labelHeight, size * 0.015);
+        
+        ctx.globalAlpha = 1.0;
+
+        canvas.toBlob((blob) => {
+          const url = URL.createObjectURL(blob);
+          const filename = `icon-${size}x${size}.png`;
+          generatedIcons.push({ url, filename, size });
+          resolve();
+        });
+      });
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      ctx.fill();
+    }
+  </script>
+</body>
+</html>

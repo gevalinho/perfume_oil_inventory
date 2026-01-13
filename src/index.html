@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Perfume inventory and stock tracking application with Zoho Books integration" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#2563eb" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Perfume Inv" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png" />
+    <link rel="apple-touch-icon" sizes="144x144" href="/icons/icon-144x144.png" />
+    <link rel="apple-touch-icon" sizes="120x120" href="/icons/icon-128x128.png" />
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-192x192.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-192x192.png" />
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    
+    <title>Perfume Inventory Manager</title>
+    <script>
+      // Force cache clear on version change - UPDATED VERSION
+      const CURRENT_VERSION = '5.3.0-zoho-fixed';
+      const storedVersion = localStorage.getItem('app_version');
+      
+      console.log('%c════════════════════════════════════════', 'font-size: 14px; color: #2563eb;');
+      console.log('%c🚀 PERFUME INVENTORY v5.3.0', 'font-size: 20px; font-weight: bold; color: #2563eb;');
+      console.log('%c════════════════════════════════════════', 'font-size: 14px; color: #2563eb;');
+      console.log('%cCurrent version:', CURRENT_VERSION, 'font-weight: bold;');
+      console.log('%cStored version:', storedVersion || 'none', 'font-weight: bold;');
+      
+      if (storedVersion && storedVersion !== CURRENT_VERSION) {
+        console.log('%c⚠️ VERSION CHANGE DETECTED!', 'font-size: 20px; font-weight: bold; color: #ea580c;');
+        console.log('%cOld version:', storedVersion, 'New version:', CURRENT_VERSION);
+        console.log('%c🔄 CLEARING ALL CACHES...', 'font-size: 16px; font-weight: bold; color: #dc2626;');
+        
+        // Clear all caches
+        if ('caches' in window) {
+          caches.keys().then(function(names) {
+            for (let name of names) {
+              caches.delete(name);
+              console.log('%cDeleted cache:', name, 'color: #dc2626;');
+            }
+          });
+        }
+        
+        // Unregister all service workers
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function(registrations) {
+            for(let registration of registrations) {
+              registration.unregister();
+              console.log('%cUnregistered service worker', 'color: #dc2626;');
+            }
+          });
+        }
+        
+        localStorage.setItem('app_version', CURRENT_VERSION);
+        sessionStorage.setItem('cache_cleared', 'true');
+        
+        // Force hard reload
+        console.log('%c🔄 FORCING HARD RELOAD...', 'font-size: 16px; font-weight: bold; color: #16a34a;');
+        setTimeout(() => {
+          window.location.reload(true);
+        }, 500);
+      } else {
+        localStorage.setItem('app_version', CURRENT_VERSION);
+        console.log('%c✅ Running version:', CURRENT_VERSION, 'font-weight: bold; color: #16a34a;');
+      }
+
+      // Register PWA service worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then((registration) => {
+              console.log('%c✅ Service Worker registered successfully', 'color: #16a34a; font-weight: bold;');
+              console.log('Scope:', registration.scope);
+              
+              // Check for updates
+              registration.addEventListener('updatefound', () => {
+                const newWorker = registration.installing;
+                console.log('%c🔄 New service worker found, installing...', 'color: #2563eb;');
+                
+                newWorker.addEventListener('statechange', () => {
+                  if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                    console.log('%c✨ New version available! Refresh to update.', 'color: #16a34a; font-weight: bold;');
+                  }
+                });
+              });
+            })
+            .catch((error) => {
+              console.log('%c❌ Service Worker registration failed:', error, 'color: #dc2626;');
+            });
+        });
+
+        // Handle service worker controller change
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          console.log('%c🔄 Service Worker controller changed, reloading...', 'color: #2563eb;');
+        });
+      } else {
+        console.log('%c⚠️ Service Workers not supported in this browser', 'color: #ea580c;');
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      // Add timestamp to force cache bypass
+      const timestamp = new Date().getTime();
+      const script = document.createElement('script');
+      script.type = 'module';
+      script.src = '/main.tsx?v=' + timestamp;
+      document.body.appendChild(script);
+      console.log('📦 Loading main.tsx with cache-bust timestamp:', timestamp);
+    </script>
+  </body>
+</html>

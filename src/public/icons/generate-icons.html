@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>PWA Icon Generator</title>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <script>
+    // Generate PWA icons in different sizes
+    const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+    
+    sizes.forEach(size => {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      
+      // Background - Blue gradient
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#3b82f6');
+      gradient.addColorStop(1, '#2563eb');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+      
+      // Draw perfume bottle icon
+      ctx.fillStyle = '#ffffff';
+      
+      // Bottle cap
+      const capWidth = size * 0.25;
+      const capHeight = size * 0.12;
+      const capX = (size - capWidth) / 2;
+      const capY = size * 0.15;
+      ctx.fillRect(capX, capY, capWidth, capHeight);
+      
+      // Bottle neck
+      const neckWidth = size * 0.15;
+      const neckHeight = size * 0.15;
+      const neckX = (size - neckWidth) / 2;
+      const neckY = capY + capHeight;
+      ctx.fillRect(neckX, neckY, neckWidth, neckHeight);
+      
+      // Bottle body
+      const bodyWidth = size * 0.45;
+      const bodyHeight = size * 0.45;
+      const bodyX = (size - bodyWidth) / 2;
+      const bodyY = neckY + neckHeight;
+      ctx.beginPath();
+      ctx.roundRect(bodyX, bodyY, bodyWidth, bodyHeight, size * 0.05);
+      ctx.fill();
+      
+      // Add liquid inside
+      ctx.fillStyle = '#93c5fd';
+      const liquidHeight = bodyHeight * 0.6;
+      const liquidY = bodyY + bodyHeight - liquidHeight;
+      ctx.beginPath();
+      ctx.roundRect(bodyX + size * 0.05, liquidY, bodyWidth - size * 0.1, liquidHeight - size * 0.05, size * 0.03);
+      ctx.fill();
+      
+      // Download link
+      canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `icon-${size}x${size}.png`;
+        a.textContent = `Download ${size}x${size}`;
+        a.style.display = 'block';
+        a.style.margin = '10px';
+        document.body.appendChild(a);
+      });
+    });
+  </script>
+</body>
+</html>
